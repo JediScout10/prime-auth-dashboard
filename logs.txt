@@ -1,0 +1,11 @@
+> server-core@1.0.0 dev
+> nodemon src/index.js
+
+[nodemon] 3.1.11
+[nodemon] to restart at any time, enter `rs`
+[nodemon] watching path(s): *.*
+[nodemon] watching extensions: js,mjs,cjs,json
+[nodemon] starting `node src/index.js`
+[dotenv@17.3.1] injecting env (3) from .env -- tip: ⚙️  override existting env vars with { override: true }
+Server running on port 7421
+MongoDB Connected
