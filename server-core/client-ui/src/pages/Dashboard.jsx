@@ -1,6 +1,3 @@
-// Premium dark dashboard
-// (same logic, just styled like modern SaaS platform)
-
 import { useEffect, useState, useContext } from "react";
 import axios from "../api/axios";
 import { AuthContext } from "../context/AuthContext";
@@ -11,8 +8,6 @@ export default function Dashboard() {
   const [tasks, setTasks] = useState([]);
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
-  const [search, setSearch] = useState("");
-  const [filter, setFilter] = useState("all");
 
   const { logout } = useContext(AuthContext);
   const navigate = useNavigate();
@@ -35,18 +30,6 @@ export default function Dashboard() {
     fetchTasks();
   };
 
-  const toggleStatus = async (task) => {
-    await axios.put(`/tasks/${task._id}`, {
-      status: task.status === "pending" ? "completed" : "pending",
-    });
-    fetchTasks();
-  };
-
-  const deleteTask = async (id) => {
-    await axios.delete(`/tasks/${id}`);
-    fetchTasks();
-  };
-
   const handleLogout = () => {
     logout();
     navigate("/");
@@ -57,109 +40,99 @@ export default function Dashboard() {
     fetchTasks();
   }, []);
 
-  const filteredTasks = tasks
-    .filter((task) =>
-      task.title.toLowerCase().includes(search.toLowerCase())
-    )
-    .filter((task) =>
-      filter === "all" ? true : task.status === filter
-    );
-
   return (
-    <div className="min-h-screen bg-[#0f0f0f] text-white p-10">
-      <div className="max-w-4xl mx-auto">
+    <div className="min-h-screen bg-gradient-to-br from-gray-900 to-black text-white">
+      
+      {/* Top Bar */}
+      <div className="border-b border-gray-800 px-10 py-5 flex justify-between items-center">
+        <h1 className="text-2xl font-semibold tracking-wide">
+          Prime Dashboard
+        </h1>
+        <button
+          onClick={handleLogout}
+          className="bg-red-600 hover:bg-red-700 px-4 py-2 rounded-lg transition"
+        >
+          Logout
+        </button>
+      </div>
 
-        <div className="flex justify-between items-center mb-10">
-          <h1 className="text-3xl font-bold">
-            Dashboard
-          </h1>
-          <button
-            onClick={handleLogout}
-            className="bg-red-600 px-5 py-2 rounded hover:bg-red-700 transition"
-          >
-            Logout
-          </button>
+      <div className="max-w-5xl mx-auto px-8 py-10">
+
+        {/* Welcome Card */}
+        <div className="bg-gray-900 border border-gray-800 p-6 rounded-2xl shadow-lg mb-10">
+          <h2 className="text-xl font-medium text-gray-300">
+            Welcome back,
+          </h2>
+          <p className="text-3xl font-bold mt-2">
+            {profile?.name}
+          </p>
         </div>
 
-        <div className="bg-[#1a1a1a] p-6 rounded-xl mb-8">
-          <h2 className="text-xl mb-4">
-            Welcome, {profile?.name}
-          </h2>
+        {/* Create Task Section */}
+        <div className="bg-gray-900 border border-gray-800 p-6 rounded-2xl shadow-lg mb-10">
+          <h3 className="text-lg font-semibold mb-6">
+            Create New Task
+          </h3>
 
           <form onSubmit={createTask}>
-            <input
-              type="text"
-              placeholder="Task Title"
-              className="w-full mb-3 p-3 rounded bg-[#2a2a2a] border border-gray-700"
-              value={title}
-              onChange={(e) => setTitle(e.target.value)}
-              required
-            />
-            <input
-              type="text"
-              placeholder="Description"
-              className="w-full mb-3 p-3 rounded bg-[#2a2a2a] border border-gray-700"
-              value={description}
-              onChange={(e) => setDescription(e.target.value)}
-            />
-            <button className="bg-red-600 px-5 py-2 rounded hover:bg-red-700">
+            <div className="grid gap-4 md:grid-cols-2">
+              <input
+                type="text"
+                placeholder="Task title"
+                className="p-3 rounded-lg bg-gray-800 border border-gray-700 focus:outline-none focus:ring-2 focus:ring-red-600"
+                value={title}
+                onChange={(e) => setTitle(e.target.value)}
+                required
+              />
+              <input
+                type="text"
+                placeholder="Description"
+                className="p-3 rounded-lg bg-gray-800 border border-gray-700 focus:outline-none focus:ring-2 focus:ring-red-600"
+                value={description}
+                onChange={(e) => setDescription(e.target.value)}
+              />
+            </div>
+
+            <button className="mt-5 bg-red-600 hover:bg-red-700 px-6 py-2 rounded-lg transition">
               Add Task
             </button>
           </form>
         </div>
 
-        <div className="flex gap-4 mb-6">
-          <input
-            type="text"
-            placeholder="Search..."
-            className="flex-1 p-3 rounded bg-[#1a1a1a] border border-gray-700"
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-          />
+        {/* Task List */}
+        <div>
+          <h3 className="text-lg font-semibold mb-6">
+            Your Tasks
+          </h3>
 
-          <select
-            className="p-3 rounded bg-[#1a1a1a] border border-gray-700"
-            value={filter}
-            onChange={(e) => setFilter(e.target.value)}
-          >
-            <option value="all">All</option>
-            <option value="pending">Pending</option>
-            <option value="completed">Completed</option>
-          </select>
-        </div>
+          {tasks.length === 0 && (
+            <p className="text-gray-500">
+              No tasks yet. Create your first one.
+            </p>
+          )}
 
-        <div className="space-y-4">
-          {filteredTasks.map((task) => (
-            <div
-              key={task._id}
-              className="bg-[#1a1a1a] p-5 rounded-xl flex justify-between items-center"
-            >
-              <div>
-                <h3 className={`text-lg font-semibold ${task.status === "completed" ? "line-through text-gray-500" : ""}`}>
+          <div className="grid gap-5 md:grid-cols-2">
+            {tasks.map((task) => (
+              <div
+                key={task._id}
+                className="bg-gray-900 border border-gray-800 p-5 rounded-2xl shadow-md hover:border-red-600 transition"
+              >
+                <h4 className="text-lg font-semibold">
                   {task.title}
-                </h3>
-                <p className="text-gray-400 text-sm">
+                </h4>
+
+                <p className="text-gray-400 mt-2 text-sm">
                   {task.description}
                 </p>
-              </div>
 
-              <div className="flex gap-3">
-                <button
-                  onClick={() => toggleStatus(task)}
-                  className="bg-blue-600 px-4 py-1 rounded"
-                >
-                  Toggle
-                </button>
-                <button
-                  onClick={() => deleteTask(task._id)}
-                  className="bg-red-600 px-4 py-1 rounded"
-                >
-                  Delete
-                </button>
+                <div className="mt-4 text-xs text-gray-500">
+                  Status: {task.status}
+                </div>
               </div>
-            </div>
-          ))}
+            ))}
+          </div>
         </div>
+
       </div>
     </div>
   );
